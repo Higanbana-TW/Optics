@@ -21,3 +21,7 @@ npm run build
 ```
 
 > 網路串流需允許瀏覽器跨來源存取（CORS）。RTSP、DRM 內容與瀏覽器不支援的編碼無法直接播放。
+
+## 開發需求
+
+交給 Claude Opus 5.5 的開發指令請依照 [Claude Opus 5.5 指令撰寫需求區](docs/claude-opus-5.5-requirements.md) 的範本撰寫與追蹤。

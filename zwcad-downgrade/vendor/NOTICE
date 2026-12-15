@@ -1,0 +1,5 @@
+These programs are GNU LibreDWG 0.15 (git 154a667a3), GPL-3.0-or-later.
+Source: https://github.com/LibreDWG/libredwg
+Upstream project: https://www.gnu.org/software/libredwg/
+The shared library and command-line tools in this folder were built from that
+revision and stripped. They are used only as separate programs.

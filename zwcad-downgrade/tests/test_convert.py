@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from converter import VERSION_CODE, VENDOR, convert, sample_dxf_bytes
+from converter import VERSION_CODE, VENDOR, convert, downgrade_dxf, sample_dxf_bytes
 
 U_ESCAPE = re.compile(r"\\U\+([0-9A-Fa-f]{4})")
 
@@ -96,6 +96,14 @@ class ConvertTests(unittest.TestCase):
                 assert_drawing(decode_dxf(item.data), item.version)
             else:
                 assert_dwg(item.data, item.version)
+
+    def test_browser_dxf_entry_keeps_text(self):
+        result = downgrade_dxf(sample_dxf_bytes(), "範例.dxf", ["R12", "R2000", "R2004", "R2007"])
+        self.assertEqual([item.fmt for item in result.files], ["dxf", "dxf", "dxf", "dxf"])
+        for item in result.files:
+            if item.version == "R2007":
+                self.assertIn(b"$DWGCODEPAGE\r\n  3\r\nUTF-8\r\n", item.data)
+            assert_drawing(decode_dxf(item.data), item.version)
 
 
 if __name__ == "__main__":

@@ -1026,6 +1026,45 @@ def _layouts(doc) -> list[str]:
     return [layout.name for layout in doc.layouts]
 
 
+def downgrade_dxf(data: bytes, filename: str, versions: list[str]) -> ConvertResult:
+    """Rewrite a DXF into older DXF versions. The browser uses this path."""
+    if not data:
+        raise ConversionError("檔案是空的。")
+    if len(data) > MAX_BYTES:
+        raise ConversionError("檔案超過 40 MB。")
+    versions = [item for item in VERSIONS if item in versions]
+    if not versions:
+        raise ConversionError("請至少選一個版本和一種格式。")
+    source = _load_dxf(data)
+    result = ConvertResult(
+        source_name=Path(filename).name or "drawing.dxf",
+        source_version=str(source.dxfversion),
+        source_entities=_graphic_count(source),
+        layouts=_layouts(source),
+        warnings=_source_warnings(source),
+    )
+    stem = _stem(filename)
+    for version in versions:
+        doc = _load_dxf(data)
+        exploded, warnings, _texts = prepare(doc, version)
+        if result.source_entities and _graphic_count(doc) == 0:
+            raise ConversionError(f"{VERSION_LABEL[version]} 轉換後沒有圖元。")
+        dxf_data = save_dxf(doc, version)
+        _assert_dxf_version(dxf_data, version)
+        result.files.append(
+            OutputFile(
+                version=version,
+                fmt="dxf",
+                filename=f"{stem}_{VERSION_LABEL[version]}.dxf",
+                data=dxf_data,
+                exploded=dict(exploded),
+                warnings=list(warnings),
+                entities=_graphic_count(doc),
+            )
+        )
+    return result
+
+
 def convert(
     data: bytes,
     filename: str,

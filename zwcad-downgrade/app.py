@@ -81,7 +81,12 @@ def _payload(result, token: str) -> dict:
 
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html")
+    return FileResponse(ROOT / "index.html")
+
+
+@app.get("/converter.py")
+def converter_source():
+    return FileResponse(ROOT / "converter.py", media_type="text/plain; charset=utf-8")
 
 
 @app.post("/api/convert")
